@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sin conexión · CivicGuard</title>
+  <meta name="theme-color" content="#050a11">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 28px 22px;
+      background:
+        radial-gradient(120% 60% at 20% -10%, rgba(34, 211, 238, 0.14), transparent 60%),
+        radial-gradient(90% 50% at 100% 0%, rgba(59, 130, 246, 0.12), transparent 55%),
+        #050a11;
+      color: #e8f0fb;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      text-align: center;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 420px; }
+    .mark {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 20px;
+      display: grid;
+      place-items: center;
+      border-radius: 22px;
+      background: linear-gradient(150deg, rgba(94, 234, 212, 0.16), rgba(37, 99, 235, 0.16));
+      border: 1px solid #2a3f5c;
+    }
+    h1 { font-size: 1.4rem; letter-spacing: -0.02em; margin: 0 0 10px; }
+    p { margin: 0 0 12px; color: #a8bcd4; font-size: 0.92rem; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 18px;
+      padding: 6px 13px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #ffe9b8;
+      background: rgba(251, 191, 36, 0.13);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 999px;
+    }
+    .badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fbbf24;
+    }
+    button {
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 13px 24px;
+      width: 100%;
+      color: #04121c;
+      background: linear-gradient(135deg, #5eead4, #7dd3fc);
+      border: 0;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 14px 30px -16px rgba(94, 234, 212, 0.95);
+    }
+    button:active { transform: scale(0.98); }
+    .note { margin-top: 18px; font-size: 0.76rem; color: #7d92ac; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="46" height="46" focusable="false">
+        <path d="M16 3 29 27H3L16 3Z" fill="url(#g)"/>
+        <path d="M16 11v8" stroke="#04121c" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="16" cy="23" r="1.8" fill="#04121c"/>
+        <defs>
+          <linearGradient id="g" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#5eead4"/><stop offset="1" stop-color="#2563eb"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <span class="badge">Sin conexión</span>
+    <h1>No pudimos cargar esta pantalla</h1>
+    <p>
+      Esta página no estaba disponible en la caché local. Tus reportes guardados
+      siguen a salvo en el dispositivo y se sincronizarán al recuperar la conexión.
+    </p>
+
+    <button type="button" onclick="location.reload()">Reintentar</button>
+    <p class="note">CivicGuard funciona offline desde la pantalla principal.</p>
+  </div>
+</body>
+</html>

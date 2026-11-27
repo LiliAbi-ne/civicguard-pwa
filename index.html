@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CivicGuard · Gestión de incidencias urbanas</title>
+  <meta name="description" content="CivicGuard PWA: reporta baches, fugas de agua y fallas de alumbrado con ubicación y foto, incluso sin conexión.">
+
+  <!-- PWA / tema -->
+  <meta name="theme-color" content="#050a11">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CivicGuard">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="application-name" content="CivicGuard">
+  <meta name="format-detection" content="telephone=no">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <!-- Splash screens iOS -->
+  <link rel="apple-touch-startup-image" href="icons/splash-1170x2532.png"
+        media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)">
+  <link rel="apple-touch-startup-image" href="icons/splash-2048x2732.png"
+        media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2)">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <!-- ============ SHELL INMUTABLE: HEADER ============ -->
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="30" height="30" focusable="false">
+          <path d="M16 3 29 27H3L16 3Z" fill="url(#brandGrad)"/>
+          <path d="M16 11v8" stroke="#04121c" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="16" cy="23" r="1.8" fill="#04121c"/>
+          <defs>
+            <linearGradient id="brandGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#5eead4"/><stop offset="1" stop-color="#2563eb"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1>CivicGuard</h1>
+        <p>Incidencias urbanas · offline-first</p>
+      </div>
+    </div>
+
+    <div class="header-status">
+      <span id="connection-pill" class="pill pill--neutral" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span><span id="connection-label">Comprobando…</span>
+      </span>
+      <button id="pending-pill" type="button" class="pill pill--pending" hidden
+              aria-label="Reportes pendientes de sincronizar">
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>
+        </svg>
+        <span id="pending-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="offline-banner" class="offline-banner" role="alert" hidden>
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none"
+         stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/>
+      <path d="M5 12.9a10 10 0 0 1 5.2-2.7"/><path d="M14.1 10.3A10 10 0 0 1 19 12.9"/>
+      <path d="M2 8.8A15 15 0 0 1 8.7 5.1"/><path d="M15.6 5.3A15 15 0 0 1 22 8.8"/>
+      <circle cx="12" cy="20" r=".6" fill="currentColor"/>
+    </svg>
+    <span>Sin conexión. Tus reportes se guardan en el dispositivo y se sincronizarán automáticamente.</span>
+  </div>
+
+  <main id="main">
+    <!-- ============ VISTA: NUEVO REPORTE ============ -->
+    <section id="view-report" class="view" data-view="report" aria-labelledby="report-title">
+      <div class="view-head">
+        <p class="eyebrow">Operación en campo</p>
+        <h2 id="report-title">Nuevo reporte</h2>
+        <p class="view-sub">Registra la incidencia con su ubicación y evidencia fotográfica.</p>
+      </div>
+
+      <form id="report-form" class="card form" novalidate>
+        <fieldset class="field">
+          <legend>Tipo de incidencia <span class="req" aria-hidden="true">*</span></legend>
+          <div class="chips chips--types" role="radiogroup" aria-label="Tipo de incidencia">
+            <label class="chip">
+              <input type="radio" name="type" value="bache" checked>
+              <span class="chip-body">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 18c3-6 6-9 9-9s6 3 9 9"/><path d="M2 21h20"/><path d="M9 12c1 1.5 2.5 2 4 1"/>
+                </svg>
+                Bache
+              </span>
+            </label>
+            <label class="chip">
+              <input type="radio" name="type" value="fuga">
+              <span class="chip-body">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/><path d="M9.5 15.5a2.5 2.5 0 0 0 2.5 2.5"/>
+                </svg>
+                Fuga de agua
+              </span>
+            </label>
+            <label class="chip">
+              <input type="radio" name="type" value="alumbrado">
+              <span class="chip-body">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 3h6"/><path d="M10 3v3l-2.5 4.2A3 3 0 0 0 10 15h4a3 3 0 0 0 2.5-4.8L14 6V3"/>
+                  <path d="M12 15v6"/><path d="M9 21h6"/>
+                </svg>
+                Alumbrado
+              </span>
+            </label>
+            <label class="chip">
+              <input type="radio" name="type" value="residuos">
+              <span class="chip-body">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>
+                </svg>
+                Residuos
+              </span>
+            </label>
+            <label class="chip">
+              <input type="radio" name="type" value="otro">
+              <span class="chip-body">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.6"/>
+                  <circle cx="12" cy="17" r=".6" fill="currentColor"/>
+                </svg>
+                Otro
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Severidad</legend>
+          <div class="chips chips--severity" role="radiogroup" aria-label="Severidad de la incidencia">
+            <label class="chip"><input type="radio" name="severity" value="baja"><span class="chip-body">Baja</span></label>
+            <label class="chip"><input type="radio" name="severity" value="media" checked><span class="chip-body">Media</span></label>
+            <label class="chip"><input type="radio" name="severity" value="alta"><span class="chip-body">Alta</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="description">Descripción <span class="req" aria-hidden="true">*</span></label>
+          <textarea id="description" name="description" rows="3" maxlength="280" required
+                    placeholder="Ej. Bache profundo de 1 m frente al acceso del mercado, riesgo para motociclistas."
+                    aria-describedby="description-help" aria-required="true"></textarea>
+          <div class="field-foot">
+            <span id="description-help" class="hint">Máximo 280 caracteres.</span>
+            <span id="description-count" class="counter" aria-hidden="true">0/280</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="location-label">Ubicación</span>
+          <div class="location-box">
+            <div class="location-info">
+              <span class="location-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>
+                </svg>
+              </span>
+              <div>
+                <p id="location-status" class="location-status" aria-live="polite" aria-describedby="location-hint">
+                  Aún sin coordenadas
+                </p>
+                <p id="location-hint" class="hint">Se captura GPS al guardar o con el botón.</p>
+              </div>
+            </div>
+            <button id="btn-locate" type="button" class="btn btn--ghost btn--sm">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+              </svg>
+              Capturar
+            </button>
+          </div>
+          <input type="hidden" id="lat" name="lat">
+          <input type="hidden" id="lng" name="lng">
+          <input type="hidden" id="accuracy" name="accuracy">
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="photo-label">Evidencia fotográfica</span>
+          <div class="photo-grid">
+            <button id="btn-camera" type="button" class="photo-action" aria-describedby="photo-hint">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 8h2.5L9 5h6l2.5 3H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/>
+                <circle cx="12" cy="13.5" r="3.6"/>
+              </svg>
+              <span>Cámara</span>
+            </button>
+            <button id="btn-gallery" type="button" class="photo-action" aria-describedby="photo-hint">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/>
+                <path d="m4 18 5-5 4 4 3-3 4 4"/>
+              </svg>
+              <span>Galería</span>
+            </button>
+            <input id="photo-input" type="file" accept="image/*" capture="environment" hidden>
+          </div>
+          <p id="photo-hint" class="hint">Opcional. La imagen se guarda en IndexedDB y nunca sale del dispositivo en modo offline.</p>
+
+          <figure id="photo-preview-wrap" class="photo-preview" hidden>
+            <img id="photo-preview" alt="Vista previa de la evidencia fotográfica capturada">
+            <figcaption class="photo-meta">
+              <span id="photo-size">—</span>
+              <button id="btn-remove-photo" type="button" class="btn btn--danger btn--sm">Quitar</button>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="form-actions">
+          <button id="btn-submit" type="submit" class="btn btn--primary btn--block">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12l5 5L20 7"/>
+            </svg>
+            Guardar reporte
+          </button>
+          <p class="hint hint--center">Funciona sin conexión: se sincroniza solo cuando vuelvas a estar online.</p>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ VISTA: REPORTES (CSR + skeletons estáticos) ============ -->
+    <section id="view-reports" class="view" data-view="reports" aria-labelledby="reports-title" hidden>
+      <div class="view-head">
+        <p class="eyebrow">Historial local</p>
+        <h2 id="reports-title">Reportes</h2>
+        <p class="view-sub">Datos guardados en IndexedDB en este dispositivo.</p>
+      </div>
+
+      <div class="filters" role="group" aria-label="Filtrar reportes por estado">
+        <button type="button" class="filter is-active" data-filter="todos" aria-pressed="true">Todos</button>
+        <button type="button" class="filter" data-filter="pendiente" aria-pressed="false">Pendientes</button>
+        <button type="button" class="filter" data-filter="sincronizado" aria-pressed="false">Sincronizados</button>
+        <button type="button" class="filter" data-filter="solucionado" aria-pressed="false">Solucionados</button>
+      </div>
+
+      <ul id="report-list" class="report-list" aria-live="polite" aria-busy="true">
+        <!-- Skeletons estáticos: contenido inmediato antes de hidratar -->
+        <li class="skeleton-card" aria-hidden="true">
+          <div class="skeleton skeleton--thumb"></div>
+          <div class="skeleton-lines">
+            <div class="skeleton skeleton--line skeleton--w40"></div>
+            <div class="skeleton skeleton--line"></div>
+            <div class="skeleton skeleton--line skeleton--w60"></div>
+          </div>
+        </li>
+        <li class="skeleton-card" aria-hidden="true">
+          <div class="skeleton skeleton--thumb"></div>
+          <div class="skeleton-lines">
+            <div class="skeleton skeleton--line skeleton--w30"></div>
+            <div class="skeleton skeleton--line"></div>
+            <div class="skeleton skeleton--line skeleton--w50"></div>
+          </div>
+        </li>
+        <li class="skeleton-card" aria-hidden="true">
+          <div class="skeleton skeleton--thumb"></div>
+          <div class="skeleton-lines">
+            <div class="skeleton skeleton--line skeleton--w45"></div>
+            <div class="skeleton skeleton--line"></div>
+            <div class="skeleton skeleton--line skeleton--w35"></div>
+          </div>
+        </li>
+      </ul>
+
+      <div id="empty-state" class="empty" hidden>
+        <span class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6h16M4 12h16M4 18h10"/>
+          </svg>
+        </span>
+        <p class="empty-title">Sin reportes todavía</p>
+        <p class="hint">Crea el primero desde la pestaña <strong>Reportar</strong>.</p>
+      </div>
+    </section>
+
+    <!-- ============ VISTA: ESTADO ============ -->
+    <section id="view-status" class="view" data-view="status" aria-labelledby="status-title" hidden>
+      <div class="view-head">
+        <p class="eyebrow">Diagnóstico</p>
+        <h2 id="status-title">Estado del sistema</h2>
+        <p class="view-sub">Store local, sincronización, service worker y notificaciones.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Conexión</h3>
+          <span id="status-connection" class="pill pill--neutral">—</span>
+        </div>
+        <dl class="kv">
+          <div><dt>Red</dt><dd id="status-network">—</dd></div>
+          <div><dt>Última sincronización</dt><dd id="status-last-sync">Nunca</dd></div>
+          <div><dt>Pendientes</dt><dd id="status-pending">0</dd></div>
+        </dl>
+        <button id="btn-sync-now" type="button" class="btn btn--ghost btn--block">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 3v6h-6"/>
+          </svg>
+          Sincronizar ahora
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Aplicación offline</h3>
+          <span id="status-sw" class="pill pill--neutral">—</span>
+        </div>
+        <dl class="kv">
+          <div><dt>Versión de caché</dt><dd id="status-cache">—</dd></div>
+          <div><dt>Almacenamiento</dt><dd id="status-storage">—</dd></div>
+          <div><dt>Reportes / fotos</dt><dd id="status-counts">—</dd></div>
+        </dl>
+        <div class="btn-row">
+          <button id="btn-update" type="button" class="btn btn--ghost">Buscar actualización</button>
+          <button id="btn-clear-cache" type="button" class="btn btn--ghost">Limpiar caché</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Notificaciones push</h3>
+          <span id="status-push" class="pill pill--neutral">—</span>
+        </div>
+        <p class="hint" id="push-hint">Recibe un aviso cuando un reporte pase a estado “solucionado”.</p>
+        <div class="btn-row">
+          <button id="btn-push-enable" type="button" class="btn btn--primary">Activar</button>
+          <button id="btn-push-test" type="button" class="btn btn--ghost">Probar</button>
+          <button id="btn-push-disable" type="button" class="btn btn--ghost" hidden>Desactivar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Instalación</h3></div>
+        <p class="hint">Instala CivicGuard para abrirla a pantalla completa y usarla sin red.</p>
+        <button id="btn-install" type="button" class="btn btn--primary btn--block" hidden>Instalar aplicación</button>
+        <p id="install-hint" class="hint">Si el botón no aparece, usa el menú del navegador → “Instalar aplicación”.</p>
+      </div>
+
+      <p class="footer-note">CivicGuard PWA · v<span data-app-version>1.0.0</span> · Arquitectura headless</p>
+    </section>
+  </main>
+
+  <!-- ============ NAVEGACIÓN INFERIOR ============ -->
+  <nav class="tabbar" aria-label="Navegación principal">
+    <button type="button" class="tab is-active" data-tab="report" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+      <span>Reportar</span>
+    </button>
+    <button type="button" class="tab" data-tab="reports">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h16M4 12h16M4 18h10"/>
+      </svg>
+      <span>Reportes</span>
+      <span id="tab-badge" class="tab-badge" hidden aria-label="reportes pendientes">0</span>
+    </button>
+    <button type="button" class="tab" data-tab="status">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12h4l3 7 4-14 3 7h4"/>
+      </svg>
+      <span>Estado</span>
+    </button>
+  </nav>
+
+  <!-- ============ DIÁLOGO: DETALLE DEL REPORTE ============ -->
+  <dialog id="detail-dialog" class="sheet" aria-labelledby="detail-title">
+    <form method="dialog" class="sheet-head">
+      <div>
+        <p class="eyebrow" id="detail-kind">Incidencia</p>
+        <h2 id="detail-title">Detalle del reporte</h2>
+      </div>
+      <button type="submit" class="icon-btn" aria-label="Cerrar detalle">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </form>
+    <div id="detail-body" class="sheet-body"></div>
+    <div class="sheet-actions">
+      <button id="btn-resolve" type="button" class="btn btn--primary btn--block" hidden>Marcar como solucionado (demo push)</button>
+      <button id="btn-delete" type="button" class="btn btn--danger btn--block">Eliminar reporte</button>
+    </div>
+  </dialog>
+
+  <!-- ============ DIÁLOGO: CÁMARA ============ -->
+  <dialog id="camera-dialog" class="sheet sheet--camera" aria-labelledby="camera-title">
+    <div class="sheet-head">
+      <div>
+        <p class="eyebrow">Hardware</p>
+        <h2 id="camera-title">Capturar evidencia</h2>
+      </div>
+      <button id="btn-camera-close" type="button" class="icon-btn" aria-label="Cerrar cámara">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="camera-stage">
+      <video id="camera-video" playsinline muted aria-label="Vista en vivo de la cámara"></video>
+      <p id="camera-error" class="camera-error" role="alert" hidden></p>
+    </div>
+    <div class="sheet-actions">
+      <button id="btn-shutter" type="button" class="btn btn--primary btn--block">Capturar foto</button>
+      <button id="btn-camera-fallback" type="button" class="btn btn--ghost btn--block">Usar selector de archivos</button>
+    </div>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="false"></div>
+
+  <noscript>
+    <p class="noscript">CivicGuard necesita JavaScript para funcionar offline.</p>
+  </noscript>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

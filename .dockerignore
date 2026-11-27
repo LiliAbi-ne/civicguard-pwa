@@ -1,0 +1,28 @@
+node_modules
+npm-debug.log*
+*.log
+
+.git
+.gitignore
+.vscode
+.idea
+.commandcode
+
+.env
+.env.local
+.env.*.local
+
+# Persistencia local: se monta como volumen, no se hornea en la imagen
+server/data
+
+# Configuración de otros hostings y utilidades de desarrollo
+netlify
+.netlify
+vercel.json
+firebase.json
+.firebase
+tools
+
+Dockerfile
+docker-compose.yml
+.dockerignore

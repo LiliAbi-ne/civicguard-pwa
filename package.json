@@ -1,0 +1,28 @@
+{
+  "name": "civicguard-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PWA offline-first para reportar incidencias de infraestructura urbana con ubicación y evidencia fotográfica.",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "serve": "node server/index.js",
+    "icons": "node tools/generate-icons.js",
+    "lint:storage": "node tools/check-storage.js",
+    "docker:build": "docker compose build",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f",
+    "docs": "python scripts/docs/generate_docs.py"
+  },
+  "dependencies": {
+    "compression": "^1.7.4",
+    "express": "^4.19.2",
+    "web-push": "^3.6.7"
+  }
+}
